@@ -21,6 +21,7 @@ import com.reganye.pocketrate.domain.usecase.GetTripByIdUseCase
 import com.reganye.pocketrate.domain.usecase.SearchCurrenciesUseCase
 import com.reganye.pocketrate.domain.usecase.SplitExpenseUseCase
 import com.reganye.pocketrate.domain.usecase.UpdateExpenseUseCase
+import com.reganye.pocketrate.util.AmountFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -273,18 +274,21 @@ class AddExpenseViewModel @Inject constructor(
             val splits = if (selectedCompanions.isEmpty()) {
                 emptyList()
             } else {
-                // Split in integer cents so the displayed shares always sum
-                // exactly to the total; the first `remainder` companions get
-                // the extra cent.
-                val totalCents = (parsedAmount * 100).roundToInt()
-                val baseCents = totalCents / selectedCompanions.size
-                val remainder = totalCents % selectedCompanions.size
+                // Split in integer minor units so the displayed shares always
+                // sum exactly to the total; the first `remainder` companions
+                // get one extra minor unit. The unit count comes from the
+                // currency itself (KWD/BHD/OMR use 3 digits, JPY uses 0),
+                // not a hard-coded 2.
+                val scale = AmountFormatter.scale(currency)
+                val totalUnits = (parsedAmount * scale).roundToInt()
+                val baseUnits = totalUnits / selectedCompanions.size
+                val remainder = totalUnits % selectedCompanions.size
                 selectedCompanions.mapIndexed { index, companion ->
-                    val cents = if (index < remainder) baseCents + 1 else baseCents
+                    val units = if (index < remainder) baseUnits + 1 else baseUnits
                     ExpenseSplit(
                         expenseId = savedExpenseId,
                         companionId = companion.id,
-                        share = cents / 100.0
+                        share = units / scale
                     )
                 }
             }

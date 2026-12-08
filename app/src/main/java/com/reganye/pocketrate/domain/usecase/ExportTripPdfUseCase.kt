@@ -9,6 +9,7 @@ import com.reganye.pocketrate.domain.model.Expense
 import com.reganye.pocketrate.domain.model.ExpenseSplit
 import com.reganye.pocketrate.domain.model.SettlementResult
 import com.reganye.pocketrate.domain.model.Trip
+import com.reganye.pocketrate.util.AmountFormatter
 import com.reganye.pocketrate.util.DateFormatters
 import java.io.ByteArrayOutputStream
 import java.util.Date
@@ -73,7 +74,7 @@ class ExportTripPdfUseCase @Inject constructor(
             val writer = PageWriter(document)
             addHeader(writer, trip, total)
             addExpensesTable(writer, expenses, companions, splitsByExpense)
-            addCompanionSummaryTable(writer, summary)
+            addCompanionSummaryTable(writer, summary, settlementCurrency)
             addSettlementTable(writer, settlement)
             addCalculationExplanation(writer)
             writer.finish()
@@ -91,7 +92,7 @@ class ExportTripPdfUseCase @Inject constructor(
         drawLine(writer, "Trip: ${trip?.name ?: ""}", bodyPaint)
         drawLine(writer, "Home Currency: ${trip?.homeCurrency ?: ""}", bodyPaint)
         drawLine(writer, "Settlement Currency: ${trip?.settlementCurrency?.ifBlank { trip.homeCurrency } ?: ""}", bodyPaint)
-        drawLine(writer, "Total Spent: ${"%.2f".format(total)} ${trip?.homeCurrency ?: ""}", bodyPaint)
+        drawLine(writer, "Total Spent: ${AmountFormatter.format(total, trip?.homeCurrency)} ${trip?.homeCurrency ?: ""}", bodyPaint)
         writer.advance(bodyPaint.textSize)
     }
 
@@ -110,7 +111,7 @@ class ExportTripPdfUseCase @Inject constructor(
                 expense.description,
                 expense.category,
                 companionNames[expense.payerId] ?: "",
-                "${"%.2f".format(expense.amount)} ${expense.currency}",
+                "${AmountFormatter.format(expense.amount, expense.currency)} ${expense.currency}",
                 formatSplit(expense, companions, splitsByExpense[expense.id].orEmpty())
             )
         }
@@ -132,27 +133,28 @@ class ExportTripPdfUseCase @Inject constructor(
         if (splits.isEmpty()) {
             if (companions.isEmpty()) return ""
             val share = if (companions.isNotEmpty()) expense.amount / companions.size else 0.0
-            return companions.joinToString(", ") { "${it.name} ${"%.2f".format(share)}" }
+            return companions.joinToString(", ") { "${it.name} ${AmountFormatter.format(share, expense.currency)}" }
         }
         val names = companions.associate { it.id to it.name }
         return splits.joinToString(", ") { split ->
             val name = names[split.companionId] ?: split.companionId
-            "$name ${"%.2f".format(split.share)}"
+            "$name ${AmountFormatter.format(split.share, expense.currency)}"
         }
     }
 
     private fun addCompanionSummaryTable(
         writer: PageWriter,
-        summary: List<SettlementCalculator.CompanionSummary>
+        summary: List<SettlementCalculator.CompanionSummary>,
+        settlementCurrency: String
     ) {
         drawLine(writer, "Companion Summary", sectionPaint, spacingAfter = 4f)
 
         val rows = summary.map { item ->
             listOf(
                 item.name,
-                "%.2f".format(item.paid),
-                "%.2f".format(item.owed),
-                "%.2f".format(item.net)
+                AmountFormatter.format(item.paid, settlementCurrency),
+                AmountFormatter.format(item.owed, settlementCurrency),
+                AmountFormatter.format(item.net, settlementCurrency)
             )
         }
 
@@ -178,7 +180,7 @@ class ExportTripPdfUseCase @Inject constructor(
             listOf(
                 result.fromName,
                 result.toName,
-                "%.2f".format(result.amount),
+                AmountFormatter.format(result.amount, result.currency),
                 result.currency
             )
         }

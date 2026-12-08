@@ -6,6 +6,7 @@ import com.reganye.pocketrate.domain.model.Expense
 import com.reganye.pocketrate.domain.model.ExpenseSplit
 import com.reganye.pocketrate.domain.model.SettlementResult
 import com.reganye.pocketrate.domain.model.Trip
+import com.reganye.pocketrate.util.AmountFormatter
 import com.reganye.pocketrate.util.DateFormatters
 import java.util.Date
 import java.util.Locale
@@ -37,9 +38,9 @@ class ExportTripCsvUseCase @Inject constructor(
         return buildString {
             appendTripSection(trip, expenses, companions)
             appendLine()
-            appendExpensesSection(expenses, companions, splitsByExpense)
+            appendExpensesSection(expenses, companions, splitsByExpense, settlementCurrency)
             appendLine()
-            appendCompanionSummary(summary)
+            appendCompanionSummary(summary, settlementCurrency)
             appendLine()
             appendSettlement(settlement)
             appendLine()
@@ -58,13 +59,14 @@ class ExportTripCsvUseCase @Inject constructor(
         appendLine("Settlement Currency,${(trip?.settlementCurrency?.ifBlank { trip.homeCurrency } ?: "").toCsvValue()}")
         appendLine("Companions,${companions.joinToString(", ") { it.name }.toCsvValue()}")
         appendLine("Total Expenses,${expenses.size}")
-        appendLine("Total Spent,${"%.2f".format(Locale.US, expenses.sumOf { it.convertedAmount })}")
+        appendLine("Total Spent,${AmountFormatter.format(expenses.sumOf { it.convertedAmount }, trip?.homeCurrency)}")
     }
 
     private fun StringBuilder.appendExpensesSection(
         expenses: List<Expense>,
         companions: List<Companion>,
-        splitsByExpense: Map<String, List<ExpenseSplit>>
+        splitsByExpense: Map<String, List<ExpenseSplit>>,
+        settlementCurrency: String
     ) {
         appendLine("EXPENSES")
         appendLine(
@@ -73,17 +75,18 @@ class ExportTripCsvUseCase @Inject constructor(
         )
 
         expenses.forEach { expense ->
-            appendLine(expense.toCsvRow(companions, splitsByExpense[expense.id].orEmpty()))
+            appendLine(expense.toCsvRow(companions, splitsByExpense[expense.id].orEmpty(), settlementCurrency))
         }
     }
 
     private fun Expense.toCsvRow(
         companions: List<Companion>,
-        splits: List<ExpenseSplit>
+        splits: List<ExpenseSplit>,
+        settlementCurrency: String
     ): String {
         val companionNames = companions.associate { it.id to it.name }
         val splitText = formatSplits(this, splits, companions)
-        val settlementText = settlementAmount?.let { "%.2f".format(Locale.US, it) } ?: ""
+        val settlementText = settlementAmount?.let { AmountFormatter.format(it, settlementCurrency) } ?: ""
         val settlementRateText = settlementRate?.let { "%.6f".format(Locale.US, it) } ?: ""
         val bufferText = "%.0f".format(Locale.US, settlementBufferPercent * 100)
 
@@ -96,11 +99,11 @@ class ExportTripCsvUseCase @Inject constructor(
             append(",")
             append(companionNames[payerId].orEmpty().toCsvValue())
             append(",")
-            append("%.2f".format(Locale.US, amount))
+            append(AmountFormatter.format(amount, currency))
             append(",")
             append(currency.toCsvValue())
             append(",")
-            append("%.2f".format(Locale.US, convertedAmount))
+            append(AmountFormatter.format(convertedAmount, homeCurrency))
             append(",")
             append(homeCurrency.toCsvValue())
             append(",")
@@ -124,21 +127,24 @@ class ExportTripCsvUseCase @Inject constructor(
         if (splits.isEmpty()) {
             if (companions.isEmpty()) return ""
             val equalShare = expense.amount / companions.size
-            return companions.joinToString(", ") { "${it.name} ${"%.2f".format(Locale.US, equalShare)}" }
+            return companions.joinToString(", ") { "${it.name} ${AmountFormatter.format(equalShare, expense.currency)}" }
         }
         val names = companions.associate { it.id to it.name }
         return splits.joinToString(", ") { split ->
             val name = names[split.companionId] ?: split.companionId
-            "$name ${"%.2f".format(Locale.US, split.share)}"
+            "$name ${AmountFormatter.format(split.share, expense.currency)}"
         }
     }
 
-    private fun StringBuilder.appendCompanionSummary(summary: List<SettlementCalculator.CompanionSummary>) {
+    private fun StringBuilder.appendCompanionSummary(
+        summary: List<SettlementCalculator.CompanionSummary>,
+        settlementCurrency: String
+    ) {
         appendLine("COMPANION SUMMARY")
         appendLine("Companion,Paid,Owed,Net")
         summary.forEach { item ->
             appendLine(
-                "${item.name.toCsvValue()},${"%.2f".format(Locale.US, item.paid)},${"%.2f".format(Locale.US, item.owed)},${"%.2f".format(Locale.US, item.net)}"
+                "${item.name.toCsvValue()},${AmountFormatter.format(item.paid, settlementCurrency)},${AmountFormatter.format(item.owed, settlementCurrency)},${AmountFormatter.format(item.net, settlementCurrency)}"
             )
         }
     }
@@ -151,7 +157,7 @@ class ExportTripCsvUseCase @Inject constructor(
         } else {
             settlement.forEach { result ->
                 appendLine(
-                    "${result.fromName.toCsvValue()},${result.toName.toCsvValue()},${"%.2f".format(Locale.US, result.amount)},${result.currency.toCsvValue()}"
+                    "${result.fromName.toCsvValue()},${result.toName.toCsvValue()},${AmountFormatter.format(result.amount, result.currency)},${result.currency.toCsvValue()}"
                 )
             }
         }
