@@ -95,7 +95,7 @@ fun OnboardingScreen(
                 )
             ) {
                 Text(
-                    text = stringResource(R.string.get_started).uppercase(),
+                    text = stringResource(R.string.get_started),
                     style = MaterialTheme.typography.labelLarge
                 )
             }

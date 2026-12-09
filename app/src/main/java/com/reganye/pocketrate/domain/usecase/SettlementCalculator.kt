@@ -4,6 +4,8 @@ import com.reganye.pocketrate.domain.model.Companion
 import com.reganye.pocketrate.domain.model.Expense
 import com.reganye.pocketrate.domain.model.ExpenseSplit
 import com.reganye.pocketrate.domain.model.SettlementResult
+import com.reganye.pocketrate.util.AmountFormatter
+import kotlin.math.pow
 
 object SettlementCalculator {
 
@@ -32,13 +34,18 @@ object SettlementCalculator {
     ): List<SettlementResult> {
         if (companions.isEmpty()) return emptyList()
 
+        // Only IDs belonging to this trip's companions take part in the
+        // ledger. A stale payerId (e.g. from a deleted companion) must not
+        // create a phantom balance entry that surfaces as an anonymous
+        // debtor or creditor in the settlement results.
+        val knownCompanionIds = companions.mapTo(mutableSetOf()) { it.id }
         val netBalances = companions.associate { it.id to 0.0 }.toMutableMap()
         var hasEstimatedSettlement = false
 
         expenses.forEach { expense ->
             // An expense with no payer would credit nobody but debit everyone,
             // inventing debt — skip it entirely.
-            if (expense.payerId.isBlank()) return@forEach
+            if (expense.payerId.isBlank() || expense.payerId !in knownCompanionIds) return@forEach
 
             val useSettlement = usesSettlementCurrency(expense, settlementCurrency)
             val paidAmount = if (useSettlement) {
@@ -63,7 +70,10 @@ object SettlementCalculator {
                 }
             } else {
                 expenseSplits.forEach { split ->
-                    if (split.share < 0.0) return@forEach
+                    // Negative shares are corrupt data, and splits pointing at
+                    // deleted/unknown companions would create phantom balances
+                    // — skip both rather than let them pollute the ledger.
+                    if (split.share < 0.0 || split.companionId !in knownCompanionIds) return@forEach
                     val share = if (useSettlement) {
                         expense.shareInSettlementCurrency(split.share)
                     } else {
@@ -88,12 +98,14 @@ object SettlementCalculator {
     ): List<CompanionSummary> {
         if (companions.isEmpty()) return emptyList()
 
+        // Same known-ID filter as calculate(): phantom companions never appear.
+        val knownCompanionIds = companions.mapTo(mutableSetOf()) { it.id }
         val paid = companions.associate { it.id to 0.0 }.toMutableMap()
         val owed = companions.associate { it.id to 0.0 }.toMutableMap()
 
         expenses.forEach { expense ->
             // Same guard as calculate(): no payer -> no ledger entry at all.
-            if (expense.payerId.isBlank()) return@forEach
+            if (expense.payerId.isBlank() || expense.payerId !in knownCompanionIds) return@forEach
 
             val useSettlement = usesSettlementCurrency(expense, settlementCurrency)
             val paidAmount = if (useSettlement) {
@@ -114,7 +126,9 @@ object SettlementCalculator {
                 }
             } else {
                 expenseSplits.forEach { split ->
-                    if (split.share < 0.0) return@forEach
+                    // Same filter as calculate(): negative shares and unknown
+                    // companions are skipped.
+                    if (split.share < 0.0 || split.companionId !in knownCompanionIds) return@forEach
                     val share = if (useSettlement) {
                         expense.shareInSettlementCurrency(split.share)
                     } else {
@@ -160,15 +174,16 @@ object SettlementCalculator {
         val results = mutableListOf<SettlementResult>()
         val names = companions.associate { it.id to it.name }
         // Round each payment to the currency's minor units so nobody is asked
-        // to pay fractional cents. The 0.01 dust threshold below absorbs any
-        // residual left by rounding. Blank/unknown currencies default to 2.
-        val fractionDigits = runCatching {
-            java.util.Currency.getInstance(currency).defaultFractionDigits
-        }.getOrDefault(2)
+        // to pay fractional cents. Balances that never exceed one minor unit
+        // (0.01 for USD, 0.001 for KWD, 1 for JPY) can never produce a
+        // payable payment, so they are treated as settled instead of looping
+        // forever. Blank/unknown currencies default to 2 fraction digits.
+        val fractionDigits = AmountFormatter.fractionDigits(currency)
+        val dustThreshold = 10.0.pow(-fractionDigits)
 
         while (true) {
-            val debtor = netBalances.filter { it.value < -0.01 }.minByOrNull { it.value }
-            val creditor = netBalances.filter { it.value > 0.01 }.maxByOrNull { it.value }
+            val debtor = netBalances.filter { it.value < -dustThreshold }.minByOrNull { it.value }
+            val creditor = netBalances.filter { it.value > dustThreshold }.maxByOrNull { it.value }
             if (debtor == null || creditor == null) break
 
             val amount = java.math.BigDecimal.valueOf(minOf(-debtor.value, creditor.value))

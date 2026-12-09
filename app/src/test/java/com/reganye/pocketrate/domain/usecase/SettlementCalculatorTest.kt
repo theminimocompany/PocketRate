@@ -443,6 +443,81 @@ class SettlementCalculatorTest {
         assertTrue(!results.first().isEstimated)
     }
 
+    @Test
+    fun `expense with unknown payer is ignored instead of creating phantom balances`() {
+        val companions = listOf(alice, bob)
+        val expenses = listOf(
+            expense(id = "e1", amount = 100.0, converted = 100.0, rate = 1.0, payerId = "ghost"),
+            expense(id = "e2", amount = 60.0, converted = 60.0, rate = 1.0, payerId = alice.id)
+        )
+        val splits = emptyMap<String, List<ExpenseSplit>>()
+
+        val results = SettlementCalculator.calculate(companions, expenses, splits)
+
+        // e1's payer is not a companion of this trip -> the whole expense is
+        // dropped. e2 splits equally -> Bob owes Alice 30.
+        assertEquals(1, results.size)
+        assertSettlement(results, bob, alice, 30.0)
+        assertTrue(results.none { it.fromId == "ghost" || it.toId == "ghost" })
+    }
+
+    @Test
+    fun `split for unknown companion is ignored`() {
+        val companions = listOf(alice, bob)
+        val expenses = listOf(
+            expense(id = "e1", amount = 100.0, converted = 100.0, rate = 1.0, payerId = alice.id)
+        )
+        val splits = mapOf(
+            "e1" to listOf(
+                ExpenseSplit("e1", bob.id, 60.0),
+                ExpenseSplit("e1", "ghost", 40.0)
+            )
+        )
+
+        val results = SettlementCalculator.calculate(companions, expenses, splits)
+
+        // Only Bob's known 60 share is debited; the ghost split is dropped.
+        assertEquals(1, results.size)
+        assertSettlement(results, bob, alice, 60.0)
+        assertTrue(results.none { it.fromId == "ghost" || it.toId == "ghost" })
+    }
+
+    @Test
+    fun `three-decimal currency settles in minor units without looping forever`() {
+        val companions = listOf(alice, bob, charlie)
+        val expenses = listOf(
+            Expense(
+                id = "e1",
+                tripId = "trip",
+                amount = 10.0,
+                currency = "KWD",
+                convertedAmount = 10.0,
+                rateUsed = 1.0,
+                settlementAmount = 10.0,
+                category = "Food",
+                description = "Test",
+                date = 0L,
+                homeCurrency = "KWD",
+                payerId = alice.id
+            )
+        )
+        val splits = emptyMap<String, List<ExpenseSplit>>()
+
+        // KWD has 3 fraction digits: 10.0 split three ways leaves a residual
+        // below one minor unit (0.001), which must terminate the settlement
+        // loop instead of spinning forever.
+        val results = SettlementCalculator.calculate(
+            companions,
+            expenses,
+            splits,
+            settlementCurrency = "KWD"
+        )
+
+        val amounts = results.map { it.amount }.sorted()
+        assertEquals(listOf(3.333, 3.333), amounts)
+        assertTrue(results.all { it.currency == "KWD" })
+    }
+
     private fun expense(
         id: String,
         amount: Double,

@@ -186,7 +186,7 @@ private fun CompanionsCard(
                     modifier = Modifier.size(22.dp)
                 )
                 Text(
-                    text = stringResource(R.string.companions).uppercase(),
+                    text = stringResource(R.string.companions),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
@@ -202,7 +202,7 @@ private fun CompanionsCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = stringResource(R.string.companion_name).uppercase(),
+                    text = stringResource(R.string.companion_name),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -234,7 +234,7 @@ private fun CompanionsCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = stringResource(R.string.add_companion).uppercase(),
+                            text = stringResource(R.string.add_companion),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -375,7 +375,7 @@ private fun SettlementCard(
                     modifier = Modifier.size(22.dp)
                 )
                 Text(
-                    text = stringResource(R.string.settlement).uppercase(),
+                    text = stringResource(R.string.settlement),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)

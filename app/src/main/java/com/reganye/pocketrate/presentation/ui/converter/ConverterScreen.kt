@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Luggage
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,6 +60,7 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.reganye.pocketrate.R
+import com.reganye.pocketrate.presentation.theme.AmountDisplay
 import com.reganye.pocketrate.presentation.ui.common.CurrencySelectorBottomSheet
 import com.reganye.pocketrate.util.AdUnitIds
 import com.reganye.pocketrate.util.ConsentManager
@@ -185,16 +187,10 @@ fun ConverterScreen(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        Text(
-                            text = "CONVERT",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
                         // Amount
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = stringResource(R.string.amount).uppercase(),
+                                text = stringResource(R.string.amount),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -204,6 +200,7 @@ fun ConverterScreen(
                                 keyboardOptions = KeyboardOptions.Default.copy(
                                     keyboardType = KeyboardType.Decimal
                                 ),
+                                textStyle = AmountDisplay,
                                 singleLine = true,
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -252,10 +249,14 @@ fun ConverterScreen(
                         FilledTonalButton(
                             onClick = viewModel::convert,
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
                         ) {
                             Text(
-                                text = stringResource(R.string.convert).uppercase(),
+                                text = stringResource(R.string.convert),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -396,7 +397,7 @@ private fun CurrencyChip(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
