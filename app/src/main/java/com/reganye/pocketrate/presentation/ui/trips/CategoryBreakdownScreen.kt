@@ -140,7 +140,7 @@ private fun TotalCard(total: Double) {
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = stringResource(R.string.total_spent).uppercase(),
+                text = stringResource(R.string.total_spent),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
             )
@@ -195,7 +195,7 @@ private fun LegendCard(breakdown: List<CategoryBreakdown>) {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = stringResource(R.string.categories).uppercase(),
+                text = stringResource(R.string.categories),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

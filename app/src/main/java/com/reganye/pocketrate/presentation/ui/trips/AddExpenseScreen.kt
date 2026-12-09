@@ -219,7 +219,7 @@ fun AddExpenseScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.save).uppercase(),
+                    text = stringResource(R.string.save),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -333,7 +333,7 @@ private fun SettlementPreviewCard(
 @Composable
 private fun FieldLabel(text: String) {
     Text(
-        text = text.uppercase(),
+        text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

@@ -265,7 +265,7 @@ fun SettingsScreen(
                         )
                     } else {
                         Text(
-                            text = stringResource(R.string.watch_ad).uppercase(),
+                            text = stringResource(R.string.watch_ad),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -362,7 +362,7 @@ private fun SettingsCard(
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text = text.uppercase(),
+        text = text,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

@@ -60,6 +60,8 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.reganye.pocketrate.R
 import com.reganye.pocketrate.domain.model.Expense
+import com.reganye.pocketrate.presentation.theme.AmountBody
+import com.reganye.pocketrate.presentation.theme.AmountDisplay
 import com.reganye.pocketrate.util.DateFormatters
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -150,11 +152,6 @@ fun TripDetailScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "ACTIONS",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -216,7 +213,7 @@ fun TripDetailScreen(
 
             item {
                 Text(
-                    text = "EXPENSES",
+                    text = "Expenses",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -294,13 +291,13 @@ private fun SummaryCard(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = stringResource(R.string.total_spent).uppercase(),
+                text = stringResource(R.string.total_spent),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "%.2f $homeCurrency".format(total),
-                style = MaterialTheme.typography.headlineMedium,
+                style = AmountDisplay,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -368,7 +365,7 @@ private fun ExpenseRow(
                 )
                 Text(
                     text = "%.2f ${expense.currency} → %.2f $homeCurrency".format(expense.amount, expense.convertedAmount),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AmountBody,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

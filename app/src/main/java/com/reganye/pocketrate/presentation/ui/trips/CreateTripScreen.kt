@@ -115,7 +115,7 @@ fun CreateTripScreen(
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.create_trip).uppercase(),
+                        text = stringResource(R.string.create_trip),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -161,7 +161,7 @@ fun CreateTripScreen(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.save).uppercase(),
+                    text = stringResource(R.string.save),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -210,7 +210,7 @@ private fun TripTextField(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -244,7 +244,7 @@ private fun DateField(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

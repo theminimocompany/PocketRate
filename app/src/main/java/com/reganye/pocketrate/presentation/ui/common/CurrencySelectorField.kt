@@ -26,7 +26,7 @@ fun CurrencySelectorField(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

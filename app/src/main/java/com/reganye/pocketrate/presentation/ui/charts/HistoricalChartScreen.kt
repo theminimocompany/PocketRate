@@ -304,7 +304,7 @@ private fun CurrencyChip(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = label.uppercase(),
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -397,7 +397,7 @@ private fun StatCard(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
-                text = label.uppercase(),
+                text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -427,7 +427,7 @@ private fun TimeRangeCard(viewModel: HistoricalChartViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "TIME RANGE",
+                text = "Time range",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -594,7 +594,7 @@ private fun FullscreenChartDialog(
                 ) {
                     Column {
                         Text(
-                            text = "HISTORICAL RATES",
+                            text = "Historical rates",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

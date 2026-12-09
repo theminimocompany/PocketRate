@@ -1,6 +1,6 @@
 package com.reganye.pocketrate.presentation.ui.trips
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.reganye.pocketrate.R
 import com.reganye.pocketrate.domain.model.Trip
+import com.reganye.pocketrate.presentation.theme.AmountLarge
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -197,11 +198,6 @@ private fun TripCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(20.dp)
-            )
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -222,11 +218,7 @@ private fun TripCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outline,
-                            shape = RoundedCornerShape(12.dp)
-                        ),
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -263,13 +255,13 @@ private fun TripCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.total_spent).uppercase(),
+                        text = stringResource(R.string.total_spent),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "%.2f ${trip.homeCurrency}".format(totalSpent),
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = AmountLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -277,7 +269,7 @@ private fun TripCard(
                 trip.budget?.let { budget ->
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.budget_remaining).uppercase(),
+                            text = stringResource(R.string.budget_remaining),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -285,7 +277,7 @@ private fun TripCard(
                             text = "%.2f ${trip.homeCurrency}".format(
                                 (budget - totalSpent).coerceAtLeast(0.0)
                             ),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AmountLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
